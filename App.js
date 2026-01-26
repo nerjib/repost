@@ -6,8 +6,6 @@ import { AuthProvider, AuthContext } from './context/AuthContext';
 import { registerRootComponent } from 'expo';
 import { ActivityIndicator, View } from 'react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { StripeProvider } from '@stripe/stripe-react-native';
-// import { STRIPE_PUBLISHABLE_KEY } from '@env';
 
 import LoginScreen from './screens/LoginScreen';
 import RegisterScreen from './screens/RegisterScreen';
@@ -17,7 +15,6 @@ import PreviewScreen from './screens/PreviewScreen';
 import UpgradeScreen from './screens/UpgradeScreen';
 
 const Stack = createStackNavigator();
-const STRIPE_PUBLISHABLE_KEY = 'pk_test_51KXxY2LJq3...'; // Replace with your actual key
 
 const AuthStack = () => (
   <Stack.Navigator>
@@ -57,12 +54,7 @@ const App = () => {
   return (
     <AuthProvider>
       <PaperProvider>
-        <StripeProvider
-          publishableKey={STRIPE_PUBLISHABLE_KEY}
-          enableCryptoOnramp={false}
-        >
-          <AppNavigator />
-        </StripeProvider>
+        <AppNavigator />
       </PaperProvider>
     </AuthProvider>
   );

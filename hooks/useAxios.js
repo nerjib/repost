@@ -6,7 +6,7 @@ const useAxios = () => {
   const { token } = useContext(AuthContext);
 
   const instance = axios.create({
-    baseURL: process.env.host, // Adjust this if your backend is on a different port
+    baseURL: 'http://192.168.163.93:5001', // Adjust this if your backend is on a different port
   });
 
   instance.interceptors.request.use(

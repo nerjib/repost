@@ -1,8 +1,12 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Alert } from 'react-native';
 import { Text, Button } from 'react-native-paper';
 
 const UpgradeScreen = ({ navigation }) => {
+  const handleUpgrade = () => {
+    Alert.alert('Upgrade', 'Upgrade button pressed!');
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Upgrade to Pro</Text>
@@ -11,9 +15,7 @@ const UpgradeScreen = ({ navigation }) => {
       </Text>
       <Button
         mode="contained"
-        onPress={() => {
-          // TODO: Implement Stripe checkout
-        }}
+        onPress={handleUpgrade}
         style={styles.button}
       >
         Upgrade Now for $19/month
@@ -25,6 +27,7 @@ const UpgradeScreen = ({ navigation }) => {
       >
         Go Back
       </Button>
+      {/* Removed Paystack/InAppPurchases component */}
     </View>
   );
 };

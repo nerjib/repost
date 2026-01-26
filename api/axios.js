@@ -3,7 +3,7 @@ import axios from 'axios';
 // dotenv.config();
 
 const instance = axios.create({
-  baseURL: 'http://192.168.205.93:5001', // Adjust this if your backend is on a different port
+  baseURL: 'http://192.168.163.93:5001', // Adjust this if your backend is on a different port
 });
 
 export default instance;
