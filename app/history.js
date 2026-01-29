@@ -2,11 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, FlatList, StyleSheet, Alert } from 'react-native';
 import { Text, Button, Card, Title, Paragraph, ActivityIndicator } from 'react-native-paper';
 import useAxios from '../hooks/useAxios';
+import { useRouter } from 'expo-router';
 
-const HistoryScreen = ({ navigation }) => {
+export default function HistoryScreen() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const axios = useAxios();
+  const router = useRouter();
 
   const fetchHistory = useCallback(async () => {
     setLoading(true);
@@ -22,18 +24,11 @@ const HistoryScreen = ({ navigation }) => {
   }, [axios]);
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', () => {
-      fetchHistory();
-    });
-
-    return unsubscribe;
-  }, [navigation, fetchHistory]);
+    fetchHistory();
+  }, []);
 
   const handleItemPress = (item) => {
-    navigation.navigate('Preview', {
-      id: item.id,
-      repurposedContent: JSON.stringify(item.repurposed_content),
-    });
+    router.push({ pathname: '/preview', params: { id: item.id, repurposedContent: JSON.stringify(item.repurposed_content) } });
   };
 
   const renderItem = ({ item }) => (
@@ -65,11 +60,12 @@ const HistoryScreen = ({ navigation }) => {
       )}
       <Button
         mode="contained"
-        onPress={() => navigation.navigate('Dashboard')}
+        onPress={() => router.push('/dashboard')}
         style={styles.button}
       >
         Back to Dashboard
       </Button>
+      <View style={{ height: 32 }} />
     </View>
   );
 };
@@ -96,4 +92,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HistoryScreen;
+// export default HistoryScreen;

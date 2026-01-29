@@ -3,21 +3,24 @@ import { View, StyleSheet, Alert } from 'react-native';
 import { TextInput, Button, Text, Card, Title } from 'react-native-paper';
 import * as Clipboard from 'expo-clipboard';
 import useAxios from '../hooks/useAxios';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 
-const PreviewScreen = ({ route, navigation }) => {
+export default function PreviewScreen() {
   const [repurposedContent, setRepurposedContent] = useState('');
   const [id, setId] = useState(null);
   const [loading, setLoading] = useState(false);
   const axios = useAxios();
+  const router = useRouter();
+  const params = useLocalSearchParams();
 
   useEffect(() => {
-    if (route.params?.repurposedContent) {
-      setRepurposedContent(route.params.repurposedContent);
+    if (params?.repurposedContent) {
+      setRepurposedContent(params.repurposedContent);
     }
-    if (route.params?.id) {
-      setId(route.params.id);
+    if (params?.id) {
+      setId(params.id);
     }
-  }, [route.params?.repurposedContent, route.params?.id]);
+  }, [params?.repurposedContent, params?.id]);
 
   const handleCopy = async () => {
     await Clipboard.setStringAsync(repurposedContent);
@@ -29,7 +32,7 @@ const PreviewScreen = ({ route, navigation }) => {
       // This is a new repurpose, not one from history
       // TODO: Implement save logic for new repurposes
       Alert.alert('Saved!', 'The content has been saved.');
-      navigation.navigate('Dashboard');
+      router.push('/dashboard');
       return;
     }
 
@@ -37,7 +40,7 @@ const PreviewScreen = ({ route, navigation }) => {
     try {
       await axios.put(`/api/repurpose/${id}`, { repurposedContent });
       Alert.alert('Saved!', 'The content has been updated.');
-      navigation.navigate('History');
+      router.push('/history');
     } catch (error) {
       console.error(error.response.data);
       Alert.alert('Error', error.response?.data?.error || 'Something went wrong');
@@ -76,7 +79,7 @@ const PreviewScreen = ({ route, navigation }) => {
       </View>
       <Button
         mode="outlined"
-        onPress={() => navigation.navigate('Dashboard')}
+        onPress={() => router.push('/dashboard')}
         style={styles.button}
       >
         Back to Dashboard
@@ -110,4 +113,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PreviewScreen;
+// export default PreviewScreen;

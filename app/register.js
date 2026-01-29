@@ -1,27 +1,28 @@
-import React, { useState, useContext } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, Alert } from 'react-native';
 import { TextInput, Button, Text } from 'react-native-paper';
 import api from '../api/axios';
-import { AuthContext } from '../context/AuthContext';
-import { Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 
-const LoginScreen = ({ navigation }) => {
+export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useContext(AuthContext);
+  const router = useRouter();
 
-  const handleLogin = async () => {
+  const handleRegister = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Email and password are required');
       return;
     }
     setLoading(true);
     try {
-      const response = await api.post('/auth/login', { email, password });
-      const { token } = response.data;
-      await login(token);
-      Alert.alert('Success', 'You have been logged in successfully!');
+      await api.post('/auth/register', { email, password });
+      Alert.alert('Success', 'You have been registered successfully!');
+      // Assuming backend returns token and userId after registration for auto-login
+      // const { token, userId } = response.data;
+      // await login(token, userId);
+      router.push('/login');
     } catch (error) {
       console.error(error.response.data);
       Alert.alert('Error', error.response?.data?.error || 'Something went wrong');
@@ -32,7 +33,7 @@ const LoginScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Login</Text>
+      <Text style={styles.title}>Register</Text>
       <TextInput
         label="Email"
         value={email}
@@ -50,19 +51,19 @@ const LoginScreen = ({ navigation }) => {
       />
       <Button
         mode="contained"
-        onPress={handleLogin}
+        onPress={handleRegister}
         loading={loading}
         disabled={loading}
         style={styles.button}
       >
-        Login
+        Register
       </Button>
       <Button
         mode="text"
-        onPress={() => navigation.navigate('Register')}
+        onPress={() => router.push('/login')}
         style={styles.button}
       >
-        Don't have an account? Register
+        Already have an account? Login
       </Button>
     </View>
   );
@@ -88,4 +89,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LoginScreen;
+// export default RegisterScreen;

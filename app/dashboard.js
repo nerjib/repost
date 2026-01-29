@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useCallback } from 'react';
 import { View, StyleSheet, Alert, ScrollView } from 'react-native';
 import { TextInput, Button, Text } from 'react-native-paper';
 import { Picker } from '@react-native-picker/picker';
@@ -6,8 +6,10 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import useAxios from '../hooks/useAxios';
 import { AuthContext } from '../context/AuthContext';
+import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 
-const DashboardScreen = ({ navigation }) => {
+export default function DashboardScreen() {
   const [content, setContent] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [platform, setPlatform] = useState('Twitter');
@@ -15,7 +17,14 @@ const DashboardScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   const [transcriptLoading, setTranscriptLoading] = useState(false);
   const axios = useAxios();
-  const { logout } = useContext(AuthContext);
+  const { logout, isPro, proExpirationDate, checkSubscription } = useContext(AuthContext);
+  const router = useRouter();
+
+  useFocusEffect(
+    useCallback(() => {
+      checkSubscription();
+    }, [checkSubscription])
+  );
 
   const handleRepurpose = async () => {
     if (!content) {
@@ -30,10 +39,7 @@ const DashboardScreen = ({ navigation }) => {
         tone,
       });
       const newRepurpose = response.data;
-      navigation.navigate('Preview', {
-        id: newRepurpose.id,
-        repurposedContent: JSON.stringify(newRepurpose.repurposed_content),
-      });
+      router.push({ pathname: '/preview', params: { id: newRepurpose.id, repurposedContent: JSON.stringify(newRepurpose.repurposed_content) } });
     } catch (error) {
       console.error(error.response.data);
       if (error.response?.status === 402) {
@@ -42,7 +48,7 @@ const DashboardScreen = ({ navigation }) => {
           'You have reached your free limit. Please upgrade to continue.',
           [
             { text: 'Cancel', style: 'cancel' },
-            { text: 'Upgrade', onPress: () => navigation.navigate('Upgrade') },
+            { text: 'Upgrade', onPress: () => router.push('/upgrade') },
           ]
         );
       } else {
@@ -89,6 +95,22 @@ const DashboardScreen = ({ navigation }) => {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Repurpose Content</Text>
+      {isPro ? (
+        <View style={styles.proUserContainer}>
+          <Text style={styles.proUserText}>You are a Pro User!</Text>
+          <Text style={styles.proUserText}>
+            Subscription expires on: {new Date(proExpirationDate).toLocaleDateString()}
+          </Text>
+        </View>
+      ) : (
+        <Button
+          mode="outlined"
+          onPress={() => router.push('/upgrade')}
+          style={styles.button}
+        >
+          Upgrade to Pro
+        </Button>
+      )}
       <Button
         mode="outlined"
         onPress={handleChooseFile}
@@ -149,17 +171,10 @@ const DashboardScreen = ({ navigation }) => {
       </Button>
       <Button
         mode="outlined"
-        onPress={() => navigation.navigate('History')}
+        onPress={() => router.push('/history')}
         style={styles.button}
       >
         View History
-      </Button>
-      <Button
-        mode="outlined"
-        onPress={() => navigation.navigate('Upgrade')}
-        style={styles.button}
-      >
-        Upgrade to Pro
       </Button>
       <Button
         mode="text"
@@ -200,6 +215,12 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 8,
   },
+  proUserContainer: {
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  proUserText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
-
-export default DashboardScreen;
