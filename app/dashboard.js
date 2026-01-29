@@ -45,7 +45,7 @@ export default function DashboardScreen() {
       if (error.response?.status === 402) {
         Alert.alert(
           'Upgrade Required',
-          'You have reached your free limit. Please upgrade to continue.',
+          error.response?.data?.error || 'You have reached your free limit. Please upgrade to continue.',
           [
             { text: 'Cancel', style: 'cancel' },
             { text: 'Upgrade', onPress: () => router.push('/upgrade') },

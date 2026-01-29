@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, StyleSheet, Alert, ScrollView } from 'react-native';
 import { TextInput, Button, Text, Card, Title } from 'react-native-paper';
 import * as Clipboard from 'expo-clipboard';
 import useAxios from '../hooks/useAxios';
@@ -7,6 +7,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 
 export default function PreviewScreen() {
   const [repurposedContent, setRepurposedContent] = useState('');
+  const [platform, setPlatform] = useState('');
   const [id, setId] = useState(null);
   const [loading, setLoading] = useState(false);
   const axios = useAxios();
@@ -15,7 +16,16 @@ export default function PreviewScreen() {
 
   useEffect(() => {
     if (params?.repurposedContent) {
-      setRepurposedContent(params.repurposedContent);
+      try {
+        const contentObj = JSON.parse(params.repurposedContent);
+        const platformName = Object.keys(contentObj)[0];
+        const contentValue = contentObj[platformName];
+        setPlatform(platformName);
+        setRepurposedContent(contentValue);
+      } catch (e) {
+        // Fallback for non-JSON content
+        setRepurposedContent(params.repurposedContent);
+      }
     }
     if (params?.id) {
       setId(params.id);
@@ -38,7 +48,8 @@ export default function PreviewScreen() {
 
     setLoading(true);
     try {
-      await axios.put(`/api/repurpose/${id}`, { repurposedContent });
+      const updatedContent = { [platform]: repurposedContent };
+      await axios.put(`/api/repurpose/${id}`, { repurposedContent: updatedContent });
       Alert.alert('Saved!', 'The content has been updated.');
       router.push('/history');
     } catch (error) {
@@ -50,7 +61,7 @@ export default function PreviewScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Preview & Edit</Text>
       <Card>
         <Card.Content>
@@ -84,13 +95,13 @@ export default function PreviewScreen() {
       >
         Back to Dashboard
       </Button>
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     padding: 16,
   },
   title: {
@@ -99,9 +110,10 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     textAlign: 'center',
   },
-  input: {
+  input1: {
     height: 300,
     marginTop: 16,
+    padding: 8,
   },
   buttonContainer: {
     flexDirection: 'row',
