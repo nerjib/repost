@@ -21,11 +21,11 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       const response = await api.post('/auth/login', { email, password });
-      const { token, id: userId } = response.data; // Assuming userId is returned from backend
+      const { token, userId } = response.data; // Assuming userId is returned from backend
       await login(token, userId);
       router.replace('/dashboard');
     } catch (error) {
-      console.error(error.response.data);
+      console.log(error.response);
       Alert.alert('Error', error.response?.data?.error || 'Something went wrong');
     } finally {
       setLoading(false);

@@ -13,7 +13,7 @@ export default function HistoryScreen() {
   const fetchHistory = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get('/api/repurpose/history');
+      const response = await axios.get('/repurpose/history');
       setHistory(response.data);
     } catch (error) {
       console.error(error.response.data);

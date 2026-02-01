@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, StyleSheet, Alert, ScrollView, Share } from 'react-native';
 import { TextInput, Button, Text, Card, Title } from 'react-native-paper';
 import * as Clipboard from 'expo-clipboard';
 import useAxios from '../hooks/useAxios';
@@ -49,7 +49,7 @@ export default function PreviewScreen() {
     setLoading(true);
     try {
       const updatedContent = { [platform]: repurposedContent };
-      await axios.put(`/api/repurpose/${id}`, { repurposedContent: updatedContent });
+      await axios.put(`/repurpose/${id}`, { repurposedContent: updatedContent });
       Alert.alert('Saved!', 'The content has been updated.');
       router.push('/history');
     } catch (error) {
@@ -57,6 +57,16 @@ export default function PreviewScreen() {
       Alert.alert('Error', error.response?.data?.error || 'Something went wrong');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      await Share.share({
+        message: repurposedContent,
+      });
+    } catch (error) {
+      Alert.alert('Error', 'Something went wrong while sharing.');
     }
   };
 
@@ -86,6 +96,9 @@ export default function PreviewScreen() {
           disabled={loading}
         >
           Save
+        </Button>
+        <Button mode="contained" onPress={handleShare} style={styles.button}>
+          Share
         </Button>
       </View>
       <Button

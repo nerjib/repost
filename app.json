@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "guntu",
-    "slug": "guntu",
+    "name": "Repost",
+    "slug": "repost",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -19,7 +19,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.guntu.app"
+      "package": "com.repost.app"
     },
     "web": {
       "output": "static",

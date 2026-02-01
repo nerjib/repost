@@ -6,7 +6,8 @@ const useAxios = () => {
   const { token } = useContext(AuthContext);
 
   const instance = axios.create({
-    baseURL: 'http://192.168.163.93:5001', // Adjust this if your backend is on a different port
+    baseURL1: 'http://192.168.18.93:5003', // Adjust this if your backend is on a different port
+    baseURL: 'https://ruwassa-69889b243ddb.herokuapp.com/api/v1/repurpose', // Adjust this if your backend is on a different port
   });
 
   instance.interceptors.request.use(

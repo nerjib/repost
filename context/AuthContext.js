@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import Purchases from 'react-native-purchases';
+import axios from 'axios';
 
 export const AuthContext = createContext();
 
@@ -38,9 +39,28 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (newToken, userId) => {
     setToken(newToken);
+    console.log("RevenueCat login successful, user ID:<<<>>>>", userId);
+
     await SecureStore.setItemAsync('userToken', newToken);
     if (userId) {
-      await Purchases.logIn(userId);
+      try {
+        // const loginResult = await Purchases.logIn(userId);
+        const loginResult = await Purchases.getCustomerInfo();
+        // console.log("RevenueCat login successful, user ID:<<<>>>>", loginResult.originalAppUserId);
+
+        const revenuecat_user_id = loginResult.originalAppUserId;
+        if (revenuecat_user_id) {
+          const api = axios.create({
+            baseURL: 'https://ruwassa-69889b243ddb.herokuapp.com/api/v1/repurpose', // Adjust this if your backend is on a different port
+          });
+          await api.post('/auth/link-revenuecat', 
+            { revenuecat_user_id },
+            { headers: { Authorization: `Bearer ${newToken}` } }
+          );
+        }
+      } catch (e) {
+        console.warn("Error with RevenueCat login or linking user ID", e);
+      }
     }
     await checkSubscription();
   };

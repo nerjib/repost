@@ -33,7 +33,7 @@ export default function DashboardScreen() {
     }
     setLoading(true);
     try {
-      const response = await axios.post('/api/repurpose', {
+      const response = await axios.post('/repurpose', {
         content,
         platform,
         tone,
@@ -82,7 +82,7 @@ export default function DashboardScreen() {
     }
     setTranscriptLoading(true);
     try {
-      const response = await axios.post('/api/youtube/transcript', { url: youtubeUrl });
+      const response = await axios.post('/youtube/transcript', { url: youtubeUrl });
       setContent(response.data.transcript);
     } catch (error) {
       console.error(error);
